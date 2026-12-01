@@ -1,11 +1,10 @@
 package com.rsmithcoding.stock;
 
+import java.util.ArrayList;
 import java.util.Map;
 
 public class History {
-    private Map<String, HistoryItem> historyItems;
+    private List<HistoryItem> historyItems = new ArrayList<>();
 
-    public History(Map<String, HistoryItem> historyItems) {
-        this.historyItems = historyItems;
-    }
+
 }
