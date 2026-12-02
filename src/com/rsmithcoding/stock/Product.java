@@ -9,7 +9,7 @@ public class Product {
     public Product(String name, double price, int quantity, int reorder){
         this.name = name;
         this.price = price;
-        this. quantity = quantity;
+        this.quantity = quantity;
         this.reorder = reorder;
     }
 

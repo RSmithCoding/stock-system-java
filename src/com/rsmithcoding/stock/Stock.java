@@ -19,7 +19,7 @@ public class Stock {
             return stockItems.get(name);
         }
         else{
-            System.out.println("Sorry " + name + " name is not an item that is in stock");
+            System.out.println("Sorry " + name + " is not an item that is in stock");
             return null;
         }
     }
