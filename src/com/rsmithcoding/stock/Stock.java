@@ -14,9 +14,9 @@ public class Stock {
 
     }
 
-    public String checkProduct(String name){
+    public Product checkProduct(String name){
         if(stockItems.containsKey(name)) {
-            return stockItems.get(name).toString();
+            return stockItems.get(name);
         }
         else{
             System.out.println("Sorry " + name + " name is not an item that is in stock");
@@ -33,9 +33,26 @@ public class Stock {
         double runningTotal = 0.00;
         System.out.println("Name\t\t     Price\tQuantity     Reorder Level     Stock Value");
         for(Product product : stockItems.values()) {
-            System.out.println("%-20s £ %-12.2f %-14d %-14d £ %.2f".formatted(product.name, product.price, product.quantity, product.reorder, product.stockValue()));
+            System.out.println(product);
             runningTotal += product.stockValue();
         }
         System.out.println("\t\t\t\t    Total Stock Value:  £ %.2f".formatted(runningTotal));
     }
+
+    public void reorderLevel(){
+        int flag = 0;
+        for(Product product : stockItems.values()) {
+            if(product.levelIsLow()){
+                System.out.println("%-20s x %-2d in stock - reorder level: %d".formatted(product.getName(), product.getQuantity(), product.getReorder()));
+                flag++;
+            }
+        }
+        if(flag == 0){
+            System.out.println("There are no products low on stock");
+        }
+        else{
+            System.out.println("Total number of orders needed for stock " + flag);
+        }
+    }
+
 }

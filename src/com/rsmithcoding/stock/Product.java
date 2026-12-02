@@ -1,16 +1,21 @@
 package com.rsmithcoding.stock;
 
 public class Product {
-    String name;
-    double price;
-    int quantity;
-    int reorder;
+    private String name;
+    private double price;
+    private int quantity;
+    private int reorder;
 
     public Product(String name, double price, int quantity, int reorder){
         this.name = name;
         this.price = price;
         this. quantity = quantity;
         this.reorder = reorder;
+    }
+
+    @Override
+    public String toString(){
+        return "%-20s £ %-12.2f %-14d %-14d £ %.2f".formatted(this.name, this.price, this.quantity, this.reorder, this.stockValue());
     }
 
     public void addStock(int amount){
@@ -31,6 +36,18 @@ public class Product {
 
     public double stockValue(){
         return this.price * this.quantity;
+    }
+
+    public String getName(){
+        return this.name;
+    }
+
+    public int getQuantity(){
+        return this.quantity;
+    }
+
+    public int getReorder(){
+        return this.reorder;
     }
 
 }
