@@ -28,4 +28,8 @@ public class HistoryItem {
         return (this.price * this.quantity);
     }
 
+    public String getStatus() {
+        return status;
+    }
+
 }
