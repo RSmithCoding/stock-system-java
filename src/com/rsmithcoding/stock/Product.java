@@ -12,4 +12,25 @@ public class Product {
         this. quantity = quantity;
         this.reorder = reorder;
     }
+
+    public void addStock(int amount){
+        this.quantity += amount;
+    }
+
+    public void downStock(int amount){
+        this.quantity -= amount;
+    }
+
+    public boolean checkStock(int amount){
+        return this.quantity >= amount;
+    }
+
+    public boolean levelIsLow(){
+        return this.quantity <= this.reorder;
+    }
+
+    public double stockValue(){
+        return this.price * this.quantity;
+    }
+
 }
