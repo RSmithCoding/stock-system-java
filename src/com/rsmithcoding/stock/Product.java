@@ -42,6 +42,9 @@ public class Product {
         return this.name;
     }
 
+    public double getPrice(){
+        return this.price;
+    }
     public int getQuantity(){
         return this.quantity;
     }

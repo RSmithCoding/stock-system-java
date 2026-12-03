@@ -4,7 +4,7 @@ import java.util.Scanner;
 
 public class Main {
 
-    static Scanner scanner = new Scanner(System.in);
+    private static Scanner scanner = new Scanner(System.in);
 
     private static String getStatus(){
 
@@ -50,7 +50,7 @@ public class Main {
                 }
             }
             catch(NumberFormatException e){
-                System.out.println("Please enter an amount in the following format £x.xxp");
+                System.out.println("Please enter an amount in the following format e.g. 2.99");
             }
         }
 
@@ -76,7 +76,24 @@ public class Main {
         }
     }
 
-    public static void main(String[] args) {
+    private static void sellProduct(Product product, int soldAmount){
+
+        History history = new History();
+
+        if(product.checkStock(soldAmount)){
+            product.downStock(soldAmount);
+            history.addHistory("sale", product.getName(), product.getPrice(), soldAmount);
+            System.out.println("Order processed and saved to history");
+            if(product.levelIsLow()){
+                System.out.println("Warning stock level is low");
+            }
+        }
+        else{
+            System.out.println("Sorry not enough stock only " + product.getQuantity() + " left");
+        }
+    }
+
+    public void main(String[] args) {
 
         History history = new History();
         Stock stock = new Stock();
@@ -84,12 +101,28 @@ public class Main {
 
         while(running){
 
-            System.out.print("Please type on of the following (sell / receive / add / report / reorder / history / quit): ");
+            System.out.print("Please type one of the following (sell / receive / add / report / reorder / history / quit): ");
             String userChoice = scanner.nextLine().toLowerCase().trim();
 
             switch(userChoice){
-                case "sell" -> getStatus();
-                case "receive" -> running = false;
+                case "sell" -> {
+                    String productName = getName();
+                    Product product = stock.checkProduct(productName);
+                    if(product != null){
+                        int soldAmount = getValue("quantity");
+                        sellProduct(product, soldAmount);
+                    }
+                }
+                case "receive" -> {
+                    String productName = getName();
+                    Product product = stock.checkProduct(productName);
+                    if(product != null){
+                        int receivedAmount =  getValue("quantity");
+                        product.addStock(receivedAmount);
+                        history.addHistory("delivery", product.getName(), product.getPrice(), receivedAmount);
+                        System.out.println(receivedAmount + " x " + product.getName() + " have been added to stock and saved in history");
+                    }
+                }
                 case "add" -> {
                     String productName = getName();
                     double productPrice = getPrice();
@@ -105,7 +138,7 @@ public class Main {
                     history.printHistory(status);
                 }
                 case "quit" -> running = false;
-                default -> System.out.println("Please choose from the following (sell / receive / add / report / reorder / quit): ");
+                default -> System.out.println("Please choose from the following (sell / receive / add / report / reorder / history / quit): ");
             }
 
         }
