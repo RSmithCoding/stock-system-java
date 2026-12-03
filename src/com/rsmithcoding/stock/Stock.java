@@ -31,16 +31,17 @@ public class Stock {
 
     public void report(){
         double runningTotal = 0.00;
-        System.out.println("Name\t\t     Price\tQuantity     Reorder Level     Stock Value");
+        System.out.println("\nName\t\t         Price\t      Quantity     Reorder Level     Stock Value");
         for(Product product : stockItems.values()) {
             System.out.println(product);
             runningTotal += product.stockValue();
         }
-        System.out.println("\t\t\t\t    Total Stock Value:  £ %.2f".formatted(runningTotal));
+        System.out.println("\n\t\t\t\t\t\t\t\t\t\t      Total Stock Value:  £ %.2f\n".formatted(runningTotal));
     }
 
     public void reorderLevel(){
         int flag = 0;
+        System.out.println();
         for(Product product : stockItems.values()) {
             if(product.levelIsLow()){
                 System.out.println("%-20s x %-2d in stock - reorder level: %d".formatted(product.getName(), product.getQuantity(), product.getReorder()));
@@ -48,10 +49,10 @@ public class Stock {
             }
         }
         if(flag == 0){
-            System.out.println("There are no products low on stock");
+            System.out.println("\nThere are no products low on stock\n");
         }
         else{
-            System.out.println("Total number of orders needed for stock " + flag);
+            System.out.println("\nTotal number of orders needed for stock \n" + flag);
         }
     }
 

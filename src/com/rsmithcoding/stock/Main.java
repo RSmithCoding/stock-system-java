@@ -136,7 +136,7 @@ public class Main {
                     history.printHistory(status);
                 }
                 case "quit" -> running = false;
-                default -> System.out.println("Please choose from the following (sell / receive / add / report / reorder / history / quit): ");
+                default -> System.out.println("Invalid choice");
             }
 
         }

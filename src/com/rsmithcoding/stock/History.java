@@ -20,10 +20,11 @@ public class History {
             }
         }
         if (!statusMatch.isEmpty()) {
+            System.out.println();
             for (HistoryItem match : statusMatch) {
                 System.out.println(match);
             }
-            System.out.println("\t\t\t\t\t Grand Total £ %.2f".formatted(grandTotal(status)));
+            System.out.println("\n\t\t\t\t\t                              Grand Total £ %.2f\n".formatted(grandTotal(status)));
         }
         else {
             System.out.println("No history available for the selected status");
