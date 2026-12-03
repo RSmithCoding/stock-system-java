@@ -60,7 +60,7 @@ public class Main {
     private static int getValue(String prompt){
 
         while(true){
-            System.out.print("Please enter the " + prompt + ": ");
+            System.out.print("Please enter the " + prompt + " value: ");
             String textInput = scanner.nextLine().trim();
             try {
                 int getValue = Integer.parseInt(textInput);
@@ -78,6 +78,8 @@ public class Main {
 
     public static void main(String[] args) {
 
+        History history = new History();
+        Stock stock = new Stock();
         boolean running = true;
 
         while(running){
@@ -88,12 +90,24 @@ public class Main {
             switch(userChoice){
                 case "sell" -> getStatus();
                 case "receive" -> running = false;
-                case "add" -> running = false;
-                case "report" -> running = false;
-                case "reorder" -> running = false;
-                case "history" -> running = false;
+                case "add" -> {
+                    String productName = getName();
+                    double productPrice = getPrice();
+                    int productQuantity = getValue("quantity");
+                    int productReorder = getValue("reorder");
+
+                    stock.addNewProduct(productName, productPrice, productQuantity, productReorder);
+                }
+                case "report" -> stock.report();
+                case "reorder" -> stock.reorderLevel();
+                case "history" -> {
+                    String status = getStatus();
+                    history.printHistory(status);
+                }
                 case "quit" -> running = false;
+                default -> System.out.println("Please choose from the following (sell / receive / add / report / reorder / quit): ");
             }
+
         }
         scanner.close();
     }
