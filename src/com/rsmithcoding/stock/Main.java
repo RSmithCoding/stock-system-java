@@ -76,9 +76,7 @@ public class Main {
         }
     }
 
-    private static void sellProduct(Product product, int soldAmount){
-
-        History history = new History();
+    private static void sellProduct(History history, Product product, int soldAmount){
 
         if(product.checkStock(soldAmount)){
             product.downStock(soldAmount);
@@ -93,7 +91,7 @@ public class Main {
         }
     }
 
-    public void main(String[] args) {
+    public static void main(String[] args) {
 
         History history = new History();
         Stock stock = new Stock();
@@ -110,7 +108,7 @@ public class Main {
                     Product product = stock.checkProduct(productName);
                     if(product != null){
                         int soldAmount = getValue("quantity");
-                        sellProduct(product, soldAmount);
+                        sellProduct(history, product, soldAmount);
                     }
                 }
                 case "receive" -> {
