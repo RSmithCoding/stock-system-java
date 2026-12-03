@@ -52,7 +52,8 @@ public class Stock {
             System.out.println("\nThere are no products low on stock\n");
         }
         else{
-            System.out.println("\nTotal number of orders needed for stock \n" + flag);
+            System.out.println("\nTotal number of orders needed for stock " + flag);
+            System.out.println();
         }
     }
 
