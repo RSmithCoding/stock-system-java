@@ -53,18 +53,23 @@ public class ProductRepository {
 
         String sql = "INSERT INTO product(name, price, quantity, reorder) VALUES (?, ?, ?, ?);";
 
-        try (Connection conn = Database.getConnection();
-            PreparedStatement statement = conn.prepareStatement(sql);
-            ResultSet rs = statement.executeQuery()){
+        try (Connection conn = Database.getConnection(); PreparedStatement statement = conn.prepareStatement(sql)){
 
-            if (rs.next()) {
+            statement.setString(1, product.getName());
+            statement.setDouble(2, product.getPrice());
+            statement.setInt(3, product.getQuantity());
+            statement.setInt(4, product.getReorder());
+            statement.executeUpdate();
+        }
+    }
+    public void updateQuantity(Product product) throws SQLException {
+        String sql = "UPDATE product SET quantity = ? WHERE name = ?;";
 
-                statement.setString(1, product.getName());
-                statement.setDouble(2, product.getPrice());
-                statement.setInt(3, product.getQuantity());
-                statement.setInt(4, product.getReorder());
-                statement.executeUpdate();
-            }
+        try (Connection conn = Database.getConnection(); PreparedStatement statement = conn.prepareStatement(sql)){
+
+            statement.setInt(1, product.getQuantity());
+            statement.setString(2, product.getName());
+            statement.executeUpdate();
         }
     }
 }
