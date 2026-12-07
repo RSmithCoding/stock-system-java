@@ -1,6 +1,5 @@
 package com.rsmithcoding.stock;
 
-import java.sql.SQLException;
 import java.util.Scanner;
 
 public class Main {
@@ -97,20 +96,6 @@ public class Main {
         History history = new History();
         Stock stock = new Stock();
         boolean running = true;
-
-// TESTING
-
-        Database.dbSetup();
-        ProductRepository pRepo = new ProductRepository();
-
-        try{
-            System.out.println(pRepo.findByName("pens"));
-            System.out.println(pRepo.findByName("apples"));
-        }
-        catch (SQLException e){
-            System.out.println("Database error" + e.getMessage());
-        }
-
 
         while(running){
 
