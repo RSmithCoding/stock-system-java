@@ -137,6 +137,7 @@ public class Main {
                 }
                 case "quit" -> running = false;
                 default -> System.out.println("Invalid choice");
+                case "test" ->
             }
 
         }

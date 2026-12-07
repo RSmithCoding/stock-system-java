@@ -23,7 +23,7 @@ public class Database {
 
     }
 
-    public static void createTables(Connection conn) throws SQLException {
+    private static void createTables(Connection conn) throws SQLException {
 
         String createProductSql = """
                 CREATE TABLE IF NOT EXISTS product(
@@ -50,7 +50,7 @@ public class Database {
         }
     }
 
-    public static void createStock(Connection conn) throws SQLException {
+    private static void createStock(Connection conn) throws SQLException {
 
         String sql = "SELECT COUNT(*) FROM product;";
 
@@ -65,7 +65,7 @@ public class Database {
         }
     }
 
-    public static void insertProduct(Connection conn, String name, double price, int quantity, int reorder) throws SQLException {
+    private static void insertProduct(Connection conn, String name, double price, int quantity, int reorder) throws SQLException {
 
         String sql = "INSERT INTO product(name, price, quantity, reorder) VALUES (?, ?, ?, ?);";
         try (PreparedStatement statement = conn.prepareStatement(sql)){
