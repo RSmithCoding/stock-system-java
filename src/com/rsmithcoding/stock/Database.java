@@ -4,15 +4,15 @@ import java.sql.*;
 
 public class Database {
 
-    private static final String url = "jdbc:sqlite:stock.db";
+    private static final String URL = "jdbc:sqlite:stock.db";
 
     public static Connection getConnection() throws SQLException{
-        return DriverManager.getConnection(url);
+        return DriverManager.getConnection(URL);
     }
 
-    public void dbSetup() throws SQLException {
+    public static void dbSetup(){
 
-        try (Connection conn = DriverManager.getConnection(url)){
+        try (Connection conn =  getConnection()){
 
             createTables(conn);
             createStock(conn);
@@ -23,7 +23,7 @@ public class Database {
 
     }
 
-    public void createTables(Connection conn) throws SQLException {
+    public static void createTables(Connection conn) throws SQLException {
 
         String createProductSql = """
                 CREATE TABLE IF NOT EXISTS product(
@@ -39,7 +39,7 @@ public class Database {
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 date TEXT NOT NULL,
                 status TEXT NOT NULL,
-                name TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
                 price REAL NOT NULL,
                 quantity INTEGER NOT NULL);
                 """;
@@ -50,23 +50,22 @@ public class Database {
         }
     }
 
-    public void createStock(Connection conn) throws SQLException {
+    public static void createStock(Connection conn) throws SQLException {
 
         String sql = "SELECT COUNT(*) FROM product;";
 
-        try (Statement statement = conn.createStatement()){
-            ResultSet rs = statement.executeQuery(sql);
+        try (Statement statement = conn.createStatement(); ResultSet rs = statement.executeQuery(sql)){
 
-            if(rs.next()) {
-                insertproduct(conn, "pens", 0.80, 50, 20);
-                insertproduct(conn, "notebooks", 2.50, 15, 10);
-                insertproduct(conn, "staplers", 6.00, 4, 5);
+            if(rs.next() && rs.getInt(1) == 0) {
+                insertProduct(conn, "pens", 0.80, 50, 20);
+                insertProduct(conn, "notebooks", 2.50, 15, 10);
+                insertProduct(conn, "staplers", 6.00, 4, 5);
             }
 
         }
     }
 
-    public void insertproduct(Connection conn, String name, double price, int quantity, int reorder) throws SQLException {
+    public static void insertProduct(Connection conn, String name, double price, int quantity, int reorder) throws SQLException {
 
         String sql = "INSERT INTO product(name, price, quantity, reorder) VALUES (?, ?, ?, ?);";
         try (PreparedStatement statement = conn.prepareStatement(sql)){
