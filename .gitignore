@@ -30,5 +30,5 @@ bin/
 .DS_Store
 
 ### Database ###
-.db
-.db-journal
+*.db
+*.db-journal
