@@ -1,5 +1,6 @@
 package com.rsmithcoding.stock;
 
+import java.sql.SQLException;
 import java.util.Scanner;
 
 public class Main {
@@ -97,6 +98,20 @@ public class Main {
         Stock stock = new Stock();
         boolean running = true;
 
+// TESTING
+
+        Database.dbSetup();
+        ProductRepository pRepo = new ProductRepository();
+
+        try{
+            System.out.println(pRepo.findByName("pens"));
+            System.out.println(pRepo.findByName("apples"));
+        }
+        catch (SQLException e){
+            System.out.println("Database error" + e.getMessage());
+        }
+
+
         while(running){
 
             System.out.print("Please type one of the following (sell / receive / add / report / reorder / history / quit): ");
@@ -137,7 +152,6 @@ public class Main {
                 }
                 case "quit" -> running = false;
                 default -> System.out.println("Invalid choice");
-                case "test" ->
             }
 
         }
