@@ -1,4 +1,4 @@
 package com.rsmithcoding.stock;
 
-public class Storage {
+public class Database {
 }
