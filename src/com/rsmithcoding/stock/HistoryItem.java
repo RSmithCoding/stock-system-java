@@ -17,6 +17,14 @@ public class HistoryItem {
         this.quantity = quantity;
     }
 
+    public HistoryItem(LocalDateTime date, String status, String name, double price, int quantity){
+        this.date = date;
+        this.status = status;
+        this.name = name;
+        this.price = price;
+        this.quantity = quantity;
+    }
+
     @Override
     public String toString() {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -28,8 +36,23 @@ public class HistoryItem {
         return (this.price * this.quantity);
     }
 
+    public LocalDateTime getDate() {
+        return this.date;
+    }
+
     public String getStatus() {
         return status;
     }
 
+    public String getName() {
+        return name;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
 }

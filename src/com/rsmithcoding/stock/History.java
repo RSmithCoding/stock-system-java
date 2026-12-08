@@ -1,20 +1,21 @@
 package com.rsmithcoding.stock;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
 public class History {
-    private List<HistoryItem> historyItems = new ArrayList<>();
 
+    private HistoryRepository repository = new HistoryRepository();
 
-    public void addHistory(String status, String name, double price, int quantity) {
-        this.historyItems.add(new HistoryItem(status, name, price, quantity));
+    public void addHistory(String status, String name, double price, int quantity) throws SQLException {
+        repository.addHistoryItem(new HistoryItem(status, name, price, quantity));
     }
 
-    public void printHistory(String status){
+    public void printHistory(String status) throws SQLException {
         List<HistoryItem> statusMatch = new ArrayList<>();
 
-        for(HistoryItem item : historyItems) {
+        for(HistoryItem item : repository.findAll()) {
             if (status.equals("all") || item.getStatus().equals(status)) {
                 statusMatch.add(item);
             }
@@ -30,9 +31,9 @@ public class History {
             System.out.println("No history available for the selected status");
         }
     }
-    public double grandTotal(String status){
+    public double grandTotal(String status) throws SQLException {
         double total = 0;
-        for(HistoryItem item : historyItems) {
+        for(HistoryItem item : repository.findAll()) {
             if (status.equals("all") || item.getStatus().equals(status)) {
                 total += item.lineTotal();
             }

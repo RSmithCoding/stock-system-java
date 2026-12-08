@@ -96,7 +96,7 @@ public class Main {
                         int soldAmount = getValue("quantity");
                         Boolean check = stock.sellProduct(productName, soldAmount);
                         if (check) {
-                            history.addHistory("sale", product.getName(), product.getPrice(), soldAmount);
+                            history.addHistory("sale", productName, product.getPrice(, soldAmount);
                             System.out.println("Order processed and saved to history");
                         }
                     }
