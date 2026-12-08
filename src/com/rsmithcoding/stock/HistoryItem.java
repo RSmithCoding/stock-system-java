@@ -4,17 +4,14 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class HistoryItem {
-    private LocalDateTime date = LocalDateTime.now();
+    private LocalDateTime date;
     private String status;
     private String name;
     private double price;
     private int quantity;
 
     public HistoryItem(String status, String name, double price, int quantity) {
-        this.status = status;
-        this.name = name;
-        this.price = price;
-        this.quantity = quantity;
+        this(LocalDateTime.now(), status, name, price, quantity);
     }
 
     public HistoryItem(LocalDateTime date, String status, String name, double price, int quantity){
