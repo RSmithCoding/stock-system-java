@@ -3,6 +3,8 @@
 A command-line stock manager for a small shop, written in Java. You can sell
 products, take in deliveries, add new products, see stock reports and a
 reorder list, and look back through a history of every sale and delivery.
+Stock and history are stored in a SQLite database, so everything is kept
+between runs.
 
 This is a Java rewrite of my Python project,
 [stock_system_oop](https://github.com/RSmithCoding/stock_system_oop). I'm
@@ -12,35 +14,52 @@ REST APIs.
 ## Project roadmap
 
 - [x] **Phase 1: Java console app.** Rewrite the Python version in plain Java, with the same features and design.
-- [ ] **Phase 2: Database.** Replace in-memory storage with a database, so stock and history are saved between runs.
+- [x] **Phase 2: Database.** Replace in-memory storage with a SQLite database using JDBC, so stock and history are saved between runs.
 - [ ] **Phase 3: Spring Boot REST API.** Replace the console menu with API endpoints for products, sales, deliveries and history.
 - [ ] **Phase 4: Polish.** Validation, error responses and unit tests with JUnit.
 
-## Features (phase 1)
+## Features
 
 - **Sell** products. A sale is refused if there isn't enough stock, and you
   get a warning when a product drops to its reorder level.
 - **Receive** deliveries to top up stock.
-- **Add** new products with a name, price, starting quantity and reorder level.
+- **Add** new products with a name, price, starting quantity and reorder
+  level. Duplicate product names are refused.
 - **Report** every product's price, quantity, reorder level and stock value,
   plus the total value of all stock.
 - **Reorder list** showing only the products at or below their reorder level.
 - **History** of every sale and delivery with its date and time. View all of
   it, or only sales or only deliveries, with a grand total.
+- **Saved in a database.** Stock and history are stored in SQLite, and the
+  database and its tables are created automatically on the first run, with
+  three starter products.
 - **Input checking.** Every prompt keeps asking until it gets a valid answer:
   no blank names, no words where numbers are needed, and no zero or negative
   amounts.
-
-Data is held in memory in this phase, so it resets each time the program
-starts. Saving is coming in phase 2.
+- **Error handling.** A database error shows a message and returns you to
+  the menu instead of crashing the program.
 
 ## Getting started
 
-You need a JDK (Java 17 or newer).
+You need a JDK (Java 17 or newer) and IntelliJ IDEA.
 
-1. Clone the repository and open it in IntelliJ IDEA.
-2. Open `src/com/rsmithcoding/stock/Main.java`.
-3. Click the green ▶ next to `main`.
+1. Clone the repository and open it in IntelliJ.
+2. The project uses the SQLite JDBC driver (`org.xerial:sqlite-jdbc`). It's
+   listed in the IntelliJ project settings, so IntelliJ should download it
+   automatically. If not, add it through **File → Project Structure →
+   Libraries → + → From Maven…**.
+3. Open `src/com/rsmithcoding/stock/Main.java` and click the green ▶ next to `main`.
+
+The first run creates `stock.db` in the project folder. Delete that file to
+start again with the default stock.
+
+On Java 24 and newer, you may see warnings about a "restricted method" when
+SQLite loads. They're harmless. To hide them, add this to the run
+configuration's VM options:
+
+```
+--enable-native-access=ALL-UNNAMED
+```
 
 Then type a command at the prompt:
 `sell`, `receive`, `add`, `report`, `reorder`, `history` or `quit`.
@@ -50,19 +69,41 @@ Then type a command at the prompt:
 ```
 stock-system-java/
 └── src/com/rsmithcoding/stock/
-    ├── Main.java          # Menu loop and user input
-    ├── Product.java       # One product
-    ├── Stock.java         # All products
-    ├── HistoryItem.java   # One sale or delivery
-    └── History.java       # All history entries
+    ├── Main.java                # Menu loop and user input
+    ├── Stock.java               # Stock rules: sell, receive, add, report, reorder
+    ├── History.java             # History rules: record and print with totals
+    ├── Product.java             # One product
+    ├── HistoryItem.java         # One sale or delivery
+    ├── ProductRepository.java   # SQL for the product table
+    ├── HistoryRepository.java   # SQL for the history table
+    └── Database.java            # Connection, table creation and starter data
 ```
 
 ### How it's designed
 
-Each class has one job.
+The program is split into layers, and each class has one job:
 
-**`Product`** stores its own name, price, quantity and reorder level. All
-fields are `private`, and other classes use its methods instead:
+```
+Main  ──▶  Stock    ──▶  ProductRepository  ──▶  SQLite database
+      ──▶  History  ──▶  HistoryRepository  ──▶  (via Database)
+```
+
+- **`Main`** collects and checks input and calls `Stock` and `History`. It
+  contains no stock logic and no SQL.
+- **`Stock` and `History`** hold the business rules: whether a sale can go
+  ahead, what counts as low stock, how history is filtered and totalled.
+- **The repositories** only run SQL. They turn database rows into
+  `Product` and `HistoryItem` objects, and save changes back.
+- **`Database`** opens connections, creates the tables if they don't exist,
+  and adds the starter products if the product table is empty.
+- **`Product` and `HistoryItem`** hold their own data and rules, and know
+  nothing about the database.
+
+This layout matches how a Spring Boot application is structured, so phase 3
+can reuse it: `Main` becomes a controller, `Stock` and `History` become
+services, and the repositories become Spring Data repositories.
+
+**`Product`**
 
 | Method | What it does |
 |---|---|
@@ -73,37 +114,42 @@ fields are `private`, and other classes use its methods instead:
 | `toString()` | Formats the product's line in the stock report |
 | `getName()`, `getPrice()`, `getQuantity()`, `getReorder()` | Read-only access to its details |
 
-**`Stock`** keeps every product in a `Map<String, Product>`, keyed by name:
+**`Stock`**
 
 | Method | What it does |
 |---|---|
-| `checkProduct(name)` | Returns the `Product`, or `null` if it isn't stocked |
-| `addNewProduct(name, price, quantity, reorder)` | Creates and stores a new product |
+| `checkProduct(name)` | Returns the `Product`, or `null` with a message if it isn't stocked |
+| `sellProduct(name, quantity)` | Checks stock, reduces it and saves; returns the product, or `null` if refused |
+| `receiveProduct(name, quantity)` | Adds stock and saves; returns the product, or `null` if not found |
+| `addNewProduct(name, price, quantity, reorder)` | Adds a new product unless the name already exists |
 | `report()` | Prints every product and the total stock value |
 | `reorderLevel()` | Prints only the products that need reordering |
 
-**`HistoryItem`** is one sale or delivery. It records the date and time
-automatically when it's created.
+**`ProductRepository`**
 
-| Method | What it does |
+| Method | SQL |
 |---|---|
-| `lineTotal()` | Returns price × quantity for this entry |
-| `toString()` | Formats the entry as one line, including the date |
-| `getStatus()` | Returns `"sale"` or `"delivery"` |
+| `findByName(name)` | `SELECT ... WHERE name = ?` |
+| `findAll()` | `SELECT * FROM product` |
+| `addProduct(product)` | `INSERT INTO product ...` |
+| `updateQuantity(product)` | `UPDATE product SET quantity = ? WHERE name = ?` |
 
-**`History`** keeps every entry in a `List<HistoryItem>`:
+**`HistoryItem`** is one sale or delivery. New entries are stamped with the
+current date and time; entries loaded from the database keep their saved date.
 
-| Method | What it does |
+**`History`** records new entries and prints them, all or filtered by
+`sale` or `delivery`, with a grand total.
+
+**`HistoryRepository`**
+
+| Method | SQL |
 |---|---|
-| `addHistory(status, name, price, quantity)` | Records a new entry |
-| `printHistory(status)` | Prints all entries, or only sales or deliveries, with a total |
-| `grandTotal(status)` | Returns the total value of the matching entries |
+| `findAll()` | `SELECT * FROM history` |
+| `addHistoryItem(item)` | `INSERT INTO history ...` |
 
-**`Main`** runs the menu with a `switch` and uses helper methods (`getName`,
-`getPrice`, `getValue` and `getStatus`) to collect valid input with a single
-shared `Scanner`. It contains no stock logic of its own.
+## What I learned
 
-## What I learned moving from Python to Java
+### Phase 1: moving from Python to Java
 
 - **Static typing:** every variable, field and parameter declares its type,
   and the compiler catches type mistakes before the program runs
@@ -112,14 +158,26 @@ shared `Scanner`. It contains no stock logic of its own.
 - **Collections:** `HashMap` in place of Python dictionaries and `ArrayList`
   in place of lists, with generics like `Map<String, Product>`
 - **One public class per file**, organised into a package
-- **Constructors and `this`** in place of `__init__` and `self`
+- **Constructors and `this`** in place of `__init__` and `self`, and
+  **constructor overloading** in place of default parameters
 - **`toString()` with `@Override`** in place of `__str__`
-- **`static`**: what belongs to the class rather than to an object, and why
-  `main` and its helpers are static
+- **`static`**: what belongs to the class rather than to an object
 - **Comparing strings with `.equals()`** instead of `==`
 - **Reading input with `Scanner.nextLine()`** and converting it with
   `Integer.parseInt` and `Double.parseDouble`, catching `NumberFormatException`
 - **Switch expressions** with `->` for the menu
-- **Formatting output** with `.formatted()`, column widths and `DateTimeFormatter`
-- **Git in IntelliJ:** committing and pushing, and fixing a diverged branch
-  after amending a commit that had already been pushed
+
+### Phase 2: databases with JDBC
+
+- Adding a library (the SQLite JDBC driver) to a Java project
+- Opening connections, and closing them automatically with **try-with-resources**
+- **`PreparedStatement`** with `?` placeholders for safe SQL
+- **`executeQuery()`** for `SELECT` and reading rows from a `ResultSet`,
+  and **`executeUpdate()`** for `INSERT` and `UPDATE`
+- The **repository pattern**: keeping SQL in its own classes, separate from
+  business rules and from user input
+- Why changes to an object loaded from a database have to be **saved back**
+- Storing dates as text and converting with `toString()` and `LocalDateTime.parse()`
+- Handling `SQLException` in one place so errors don't end the program
+- **Git:** working on a feature branch, merging into `main`, and using
+  `.gitignore` to keep the database file out of the repository
