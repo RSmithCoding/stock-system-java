@@ -1,5 +1,6 @@
 package com.rsmithcoding.stock;
 
+import java.sql.SQLException;
 import java.util.Scanner;
 
 public class Main {
@@ -76,20 +77,6 @@ public class Main {
         }
     }
 
-    private static void sellProduct(History history, Product product, int soldAmount){
-
-        if(product.checkStock(soldAmount)){
-            product.downStock(soldAmount);
-            history.addHistory("sale", product.getName(), product.getPrice(), soldAmount);
-            System.out.println("Order processed and saved to history");
-            if(product.levelIsLow()){
-                System.out.println("Warning stock level is low");
-            }
-        }
-        else{
-            System.out.println("Sorry not enough stock only " + product.getQuantity() + " left");
-        }
-    }
 
     public static void main(String[] args) {
 
@@ -97,49 +84,55 @@ public class Main {
         Stock stock = new Stock();
         boolean running = true;
 
-        while(running){
+        try {
+            while (running) {
 
-            System.out.print("Please type one of the following (sell / receive / add / report / reorder / history / quit): ");
-            String userChoice = scanner.nextLine().toLowerCase().trim();
+                System.out.print("Please type one of the following (sell / receive / add / report / reorder / history / quit): ");
+                String userChoice = scanner.nextLine().toLowerCase().trim();
 
-            switch(userChoice){
-                case "sell" -> {
-                    String productName = getName();
-                    Product product = stock.checkProduct(productName);
-                    if(product != null){
+                switch (userChoice) {
+                    case "sell" -> {
+                        String productName = getName();
                         int soldAmount = getValue("quantity");
-                        sellProduct(history, product, soldAmount);
+                        Boolean check = stock.sellProduct(productName, soldAmount);
+                        if (check) {
+                            history.addHistory("sale", product.getName(), product.getPrice(), soldAmount);
+                            System.out.println("Order processed and saved to history");
+                        }
                     }
-                }
-                case "receive" -> {
-                    String productName = getName();
-                    Product product = stock.checkProduct(productName);
-                    if(product != null){
-                        int receivedAmount =  getValue("quantity");
-                        product.addStock(receivedAmount);
-                        history.addHistory("delivery", product.getName(), product.getPrice(), receivedAmount);
-                        System.out.println(receivedAmount + " x " + product.getName() + " have been added to stock and saved in history");
+                    case "receive" -> {
+                        String productName = getName();
+                        int receivedAmount = getValue("quantity");
+                        Boolean check = stock.receiveProduct(productName, receivedAmount);
+                        if (check == true) {
+                            history.addHistory("delivery", product.getName(), product.getPrice(), receivedAmount);
+                            System.out.println(receivedAmount + " x " + product.getName() + " have been added to stock and saved in history");
+                        }
                     }
-                }
-                case "add" -> {
-                    String productName = getName();
-                    double productPrice = getPrice();
-                    int productQuantity = getValue("quantity");
-                    int productReorder = getValue("reorder");
+                    case "add" -> {
+                        String productName = getName();
+                        double productPrice = getPrice();
+                        int productQuantity = getValue("quantity");
+                        int productReorder = getValue("reorder");
 
-                    stock.addNewProduct(productName, productPrice, productQuantity, productReorder);
+                        stock.addNewProduct(productName, productPrice, productQuantity, productReorder);
+                    }
+                    case "report" -> stock.report();
+                    case "reorder" -> stock.reorderLevel();
+                    case "history" -> {
+                        String status = getStatus();
+                        history.printHistory(status);
+                    }
+                    case "quit" -> running = false;
+                    default -> System.out.println("Invalid choice");
                 }
-                case "report" -> stock.report();
-                case "reorder" -> stock.reorderLevel();
-                case "history" -> {
-                    String status = getStatus();
-                    history.printHistory(status);
-                }
-                case "quit" -> running = false;
-                default -> System.out.println("Invalid choice");
+
             }
-
         }
+        catch (SQLException e){
+            System.out.println("SQL Error: " + e);
+        }
+
         scanner.close();
     }
 

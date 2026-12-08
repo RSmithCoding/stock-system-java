@@ -30,20 +30,20 @@ public class Stock {
         System.out.println(name + " has been added to stock");
     }
 
-    public void report(){
+    public void report() throws SQLException {
         double runningTotal = 0.00;
         System.out.println("\nName\t\t         Price\t      Quantity     Reorder Level     Stock Value");
-        for(Product product : stockItems.values()) {
+        for(Product product : repository.findAll()) {
             System.out.println(product);
             runningTotal += product.stockValue();
         }
         System.out.println("\n\t\t\t\t\t\t\t\t\t\t      Total Stock Value:  £ %.2f\n".formatted(runningTotal));
     }
 
-    public void reorderLevel(){
+    public void reorderLevel() throws SQLException {
         int flag = 0;
         System.out.println();
-        for(Product product : stockItems.values()) {
+        for(Product product : repository.findAll()) {
             if(product.levelIsLow()){
                 System.out.println("%-20s x %-2d in stock - reorder level: %d".formatted(product.getName(), product.getQuantity(), product.getReorder()));
                 flag++;
@@ -56,6 +56,41 @@ public class Stock {
             System.out.println("\nTotal number of orders needed for stock " + flag);
             System.out.println();
         }
+    }
+    public Boolean sellProduct(String name, int quantity) throws SQLException {
+
+        Product product = checkProduct(name);
+
+        if (product == null){
+            return false;
+        }
+
+        if (product.checkStock(quantity)) {
+            product.downStock(quantity);
+            repository.updateQuantity(product);
+            System.out.println(product.getName() + " has been successfully sold");
+            if (product.levelIsLow()) {
+                System.out.println("Warning stock level is low");
+            }
+            return true;
+        }
+        else{
+            System.out.println("Sorry not enough stock only " + product.getQuantity() + " left");
+            return false;
+        }
+
+    }
+    public Boolean receiveProduct(String name, int quantity) throws SQLException {
+
+        Product product = checkProduct(name);
+
+        if (product == null){
+            return false;
+        }
+
+        product.addStock(quantity);
+        repository.updateQuantity(product);
+        return true;
     }
 
 }
