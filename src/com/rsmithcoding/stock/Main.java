@@ -83,6 +83,7 @@ public class Main {
         History history = new History();
         Stock stock = new Stock();
         boolean running = true;
+        Database.dbSetup();
 
         try {
             while (running) {
@@ -94,17 +95,17 @@ public class Main {
                     case "sell" -> {
                         String productName = getName();
                         int soldAmount = getValue("quantity");
-                        Boolean check = stock.sellProduct(productName, soldAmount);
-                        if (check) {
-                            history.addHistory("sale", productName, product.getPrice(, soldAmount);
+                        Product product = stock.sellProduct(productName, soldAmount);
+                        if (product != null) {
+                            history.addHistory("sale", product.getName(), product.getPrice(), soldAmount);
                             System.out.println("Order processed and saved to history");
                         }
                     }
                     case "receive" -> {
                         String productName = getName();
                         int receivedAmount = getValue("quantity");
-                        Boolean check = stock.receiveProduct(productName, receivedAmount);
-                        if (check == true) {
+                        Product product = stock.receiveProduct(productName, receivedAmount);
+                        if (product != null) {
                             history.addHistory("delivery", product.getName(), product.getPrice(), receivedAmount);
                             System.out.println(receivedAmount + " x " + product.getName() + " have been added to stock and saved in history");
                         }

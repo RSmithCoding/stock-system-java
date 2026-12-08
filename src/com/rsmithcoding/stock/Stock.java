@@ -57,12 +57,12 @@ public class Stock {
             System.out.println();
         }
     }
-    public Boolean sellProduct(String name, int quantity) throws SQLException {
+    public Product sellProduct(String name, int quantity) throws SQLException {
 
         Product product = checkProduct(name);
 
         if (product == null){
-            return false;
+            return null;
         }
 
         if (product.checkStock(quantity)) {
@@ -72,25 +72,25 @@ public class Stock {
             if (product.levelIsLow()) {
                 System.out.println("Warning stock level is low");
             }
-            return true;
+            return product;
         }
         else{
             System.out.println("Sorry not enough stock only " + product.getQuantity() + " left");
-            return false;
+            return null;
         }
 
     }
-    public Boolean receiveProduct(String name, int quantity) throws SQLException {
+    public Product receiveProduct(String name, int quantity) throws SQLException {
 
         Product product = checkProduct(name);
 
         if (product == null){
-            return false;
+            return null;
         }
 
         product.addStock(quantity);
         repository.updateQuantity(product);
-        return true;
+        return product;
     }
 
 }
