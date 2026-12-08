@@ -95,7 +95,6 @@ public class Main {
                         Product product = stock.sellProduct(productName, soldAmount);
                         if (product != null) {
                             history.addHistory("sale", product.getName(), product.getPrice(), soldAmount);
-                            System.out.println("Order processed and saved to history");
                         }
                     }
                     case "receive" -> {
@@ -104,7 +103,7 @@ public class Main {
                         Product product = stock.receiveProduct(productName, receivedAmount);
                         if (product != null) {
                             history.addHistory("delivery", product.getName(), product.getPrice(), receivedAmount);
-                            System.out.println(receivedAmount + " x " + product.getName() + " have been added to stock and saved in history");
+                            System.out.println(receivedAmount + " x " + product.getName() + " have been added to stock");
                         }
                     }
                     case "add" -> {
