@@ -37,9 +37,9 @@ public class Main {
         }
     }
 
-    private static double getPrice(){
+    private static double getPrice() {
 
-        while(true){
+        while (true) {
             System.out.print("Please enter the price of the product: ");
             String textInput = scanner.nextLine().trim();
             try {
@@ -49,13 +49,10 @@ public class Main {
                 } else {
                     System.out.println("Please enter a price above 0");
                 }
-            }
-            catch(NumberFormatException e){
+            } catch (NumberFormatException e) {
                 System.out.println("Please enter an amount in the following format e.g. 2.99");
             }
         }
-
-
     }
 
     private static int getValue(String prompt){
@@ -77,7 +74,6 @@ public class Main {
         }
     }
 
-
     public static void main(String[] args) {
 
         History history = new History();
@@ -85,56 +81,54 @@ public class Main {
         boolean running = true;
         Database.dbSetup();
 
-        try {
             while (running) {
 
-                System.out.print("Please type one of the following (sell / receive / add / report / reorder / history / quit): ");
-                String userChoice = scanner.nextLine().toLowerCase().trim();
+                try{
 
-                switch (userChoice) {
-                    case "sell" -> {
-                        String productName = getName();
-                        int soldAmount = getValue("quantity");
-                        Product product = stock.sellProduct(productName, soldAmount);
-                        if (product != null) {
-                            history.addHistory("sale", product.getName(), product.getPrice(), soldAmount);
-                            System.out.println("Order processed and saved to history");
-                        }
-                    }
-                    case "receive" -> {
-                        String productName = getName();
-                        int receivedAmount = getValue("quantity");
-                        Product product = stock.receiveProduct(productName, receivedAmount);
-                        if (product != null) {
-                            history.addHistory("delivery", product.getName(), product.getPrice(), receivedAmount);
-                            System.out.println(receivedAmount + " x " + product.getName() + " have been added to stock and saved in history");
-                        }
-                    }
-                    case "add" -> {
-                        String productName = getName();
-                        double productPrice = getPrice();
-                        int productQuantity = getValue("quantity");
-                        int productReorder = getValue("reorder");
+                    System.out.print("Please type one of the following (sell / receive / add / report / reorder / history / quit): ");
+                    String userChoice = scanner.nextLine().toLowerCase().trim();
 
-                        stock.addNewProduct(productName, productPrice, productQuantity, productReorder);
+                    switch (userChoice) {
+                        case "sell" -> {
+                            String productName = getName();
+                            int soldAmount = getValue("quantity");
+                            Product product = stock.sellProduct(productName, soldAmount);
+                            if (product != null) {
+                                history.addHistory("sale", product.getName(), product.getPrice(), soldAmount);
+                                System.out.println("Order processed and saved to history");
+                            }
+                        }
+                        case "receive" -> {
+                            String productName = getName();
+                            int receivedAmount = getValue("quantity");
+                            Product product = stock.receiveProduct(productName, receivedAmount);
+                            if (product != null) {
+                                history.addHistory("delivery", product.getName(), product.getPrice(), receivedAmount);
+                                System.out.println(receivedAmount + " x " + product.getName() + " have been added to stock and saved in history");
+                            }
+                        }
+                        case "add" -> {
+                            String productName = getName();
+                            double productPrice = getPrice();
+                            int productQuantity = getValue("quantity");
+                            int productReorder = getValue("reorder");
+
+                            stock.addNewProduct(productName, productPrice, productQuantity, productReorder);
+                        }
+                        case "report" -> stock.report();
+                        case "reorder" -> stock.reorderLevel();
+                        case "history" -> {
+                            String status = getStatus();
+                            history.printHistory(status);
+                        }
+                        case "quit" -> running = false;
+                        default -> System.out.println("Invalid choice");
                     }
-                    case "report" -> stock.report();
-                    case "reorder" -> stock.reorderLevel();
-                    case "history" -> {
-                        String status = getStatus();
-                        history.printHistory(status);
-                    }
-                    case "quit" -> running = false;
-                    default -> System.out.println("Invalid choice");
                 }
-
+                catch (SQLException e){
+                    System.out.println("SQL Error: " + e.getMessage());
+                }
             }
-        }
-        catch (SQLException e){
-            System.out.println("SQL Error: " + e);
-        }
-
         scanner.close();
     }
-
 }

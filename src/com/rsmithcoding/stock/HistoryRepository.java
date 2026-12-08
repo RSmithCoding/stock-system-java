@@ -31,7 +31,7 @@ public class HistoryRepository {
     }
     public void addHistoryItem(HistoryItem item) throws SQLException {
 
-        String sql = "INSERT INTO history VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO history(date, status, name, price, quantity) VALUES (?, ?, ?, ?, ?)";
 
         try (Connection conn = Database.getConnection();PreparedStatement statement = conn.prepareStatement(sql)) {
 
