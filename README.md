@@ -7,16 +7,19 @@ Stock and history are stored in a SQLite database, so everything is kept
 between runs.
 
 This is a Java rewrite of my Python project,
-[stock_system_oop](https://github.com/RSmithCoding/stock_system_oop). I'm
-rebuilding it in stages to learn Java, then databases, then Spring Boot and
-REST APIs.
+[stock_system_oop](https://github.com/RSmithCoding/stock_system_oop), built
+in stages to learn Java, then databases, then Spring Boot and REST APIs.
+
+> **This repository is complete.** It covers phases 1 and 2: a console app
+> backed by a SQLite database. The project continues as a Spring Boot REST API
+> in **[stock-api](https://github.com/RSmithCoding/stock-api)**.
 
 ## Project roadmap
 
 - [x] **Phase 1: Java console app.** Rewrite the Python version in plain Java, with the same features and design.
 - [x] **Phase 2: Database.** Replace in-memory storage with a SQLite database using JDBC, so stock and history are saved between runs.
-- [ ] **Phase 3: Spring Boot REST API.** Replace the console menu with API endpoints for products, sales, deliveries and history.
-- [ ] **Phase 4: Polish.** Validation, error responses and unit tests with JUnit.
+- [ ] **Phase 3: Spring Boot REST API.** Continued in [stock-api](https://github.com/RSmithCoding/stock-api): the console menu becomes API endpoints for products, sales, deliveries and history.
+- [ ] **Phase 4: Polish.** Validation, tests with JUnit and a production database, also in [stock-api](https://github.com/RSmithCoding/stock-api).
 
 ## Features
 
@@ -99,9 +102,10 @@ Main  ──▶  Stock    ──▶  ProductRepository  ──▶  SQLite databa
 - **`Product` and `HistoryItem`** hold their own data and rules, and know
   nothing about the database.
 
-This layout matches how a Spring Boot application is structured, so phase 3
-can reuse it: `Main` becomes a controller, `Stock` and `History` become
-services, and the repositories become Spring Data repositories.
+This layout matches how a Spring Boot application is structured, and phase 3
+reuses it in [stock-api](https://github.com/RSmithCoding/stock-api): `Main`
+becomes a controller, `Stock` and `History` become services, the repositories
+become Spring Data repositories, and the hand-written JDBC is replaced by JPA.
 
 **`Product`**
 
@@ -181,3 +185,10 @@ current date and time; entries loaded from the database keep their saved date.
 - Handling `SQLException` in one place so errors don't end the program
 - **Git:** working on a feature branch, merging into `main`, and using
   `.gitignore` to keep the database file out of the repository
+
+## What's next
+
+Phase 3 continues in **[stock-api](https://github.com/RSmithCoding/stock-api)**,
+where this design becomes a Spring Boot REST API: the same products, stock
+rules and history, served as JSON endpoints, with proper HTTP error responses
+and transactions.
