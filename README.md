@@ -18,7 +18,7 @@ in stages to learn Java, then databases, then Spring Boot and REST APIs.
 
 - [x] **Phase 1: Java console app.** Rewrite the Python version in plain Java, with the same features and design.
 - [x] **Phase 2: Database.** Replace in-memory storage with a SQLite database using JDBC, so stock and history are saved between runs.
-- [ ] **Phase 3: Spring Boot REST API.** Continued in [stock-api](https://github.com/RSmithCoding/stock-api): the console menu becomes API endpoints for products, sales, deliveries and history.
+- [x] **Phase 3: Spring Boot REST API.** Continued in [stock-api](https://github.com/RSmithCoding/stock-api): the console menu becomes API endpoints for products, sales, deliveries and history.
 - [ ] **Phase 4: Polish.** Validation, tests with JUnit and a production database, also in [stock-api](https://github.com/RSmithCoding/stock-api).
 
 ## Features
